@@ -3,79 +3,111 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>홍길동 | 평촌아이티</title>
-<meta name="description" content="평촌아이티 사원 홍길동의 온라인 명함">
+<title>홍길동 | 평촌아이티컴퓨터학원</title>
+<meta name="description" content="평촌아이티컴퓨터학원 사원 홍길동의 온라인 명함">
 <style>
   :root {
-    --navy: #0f2547;  /* 명함 배경과 주요 버튼 */
-    --point: #2cb601; /* 로고에서 가져온 포인트 색 */
+    --navy: #0f2547;  /* 뒷면과 주요 버튼 */
+    --red: #d8232a;   /* 로고의 빨강. 커서에만 사용 */
     --ink: #17212b;
-    --muted: #55626f;
-    --line: #cfd7df;
+    --ground: #dfe5eb;
+    --line: #b9c4cf;
   }
   * { box-sizing: border-box; margin: 0; }
   body {
     min-height: 100vh;
+    min-height: 100svh;
     display: grid;
     place-items: center;
-    padding: 32px 16px;
-    background: #dfe5eb;
+    padding: 24px 16px;
+    background: var(--ground);
     color: var(--ink);
     font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
     line-height: 1.5;
     word-break: keep-all;
+    overflow-x: hidden;
   }
-  main {
-    width: 100%;
-    max-width: 640px;
+  main { width: 100%; max-width: 440px; perspective: 1400px; }
+
+  /* 가로 명함 한 장: 앞면과 뒷면을 겹쳐 두고 뒤집음 */
+  .flipper {
+    display: grid;
+    grid-template-rows: 100%;
+    height: 244px;
+    transform-style: preserve-3d;
+    transition: transform .8s cubic-bezier(.3, 1.25, .5, 1);
+    touch-action: pan-y;
+    cursor: pointer;
+  }
+  .flipper.dragging { transition: none; }
+  .face {
+    grid-area: 1 / 1;
+    min-width: 0;
     border-radius: 8px;
     overflow: hidden;
-    background: #fff;
-    box-shadow: 0 24px 56px rgb(15 37 71 / .2);
+    box-shadow: 0 16px 36px rgb(15 37 71 / .2);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
   }
 
-  /* 명함: 실제 명함과 같은 9:5 비율 */
-  .card {
+  /* 앞면 */
+  .front {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 40px;
-    aspect-ratio: 9 / 5;
-    padding: 44px;
+    padding: 26px 28px;
+    background: #fff;
+  }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 40px; }
+  .brand { flex: 1; min-width: 0; font-size: 17px; font-weight: 700; line-height: 1.3; }
+  .brand img { display: block; max-width: 100%; max-height: 40px; }
+  .weather { display: flex; align-items: center; gap: 5px; flex: none; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .weather[hidden] { display: none; }
+  .weather svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .person { display: flex; align-items: baseline; gap: 14px; }
+  h1 { font-size: 64px; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; white-space: nowrap; }
+  .role { font-size: 17px; white-space: nowrap; }
+  .phone { display: inline-block; padding: 4px 0; font-size: 20px; font-weight: 600; color: inherit; text-decoration: none; font-variant-numeric: tabular-nums; }
+  .phone:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+  /* 이름: 한글을 타자로 치듯 입력됨. 완성 글자가 자리를 잡아 둬 화면이 밀리지 않음 */
+  .ch { display: inline-grid; will-change: transform; }
+  .ch > span { grid-area: 1 / 1; }
+  .ch > .slot { visibility: hidden; }
+  .caret { display: inline-block; width: 4px; height: .82em; margin-left: 8px; vertical-align: -.08em; background: var(--red); }
+  .caret.blink { animation: blink 1s steps(1) 3; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* 뒷면 */
+  .back {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 20px;
+    padding: 18px 24px;
     background: var(--navy);
     color: #fff;
-    border-bottom: 6px solid var(--point);
+    transform: rotateY(180deg);
   }
-  .brand { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
-  .brand img { display: block; height: 24px; width: auto; }
-  .company { font-size: 19px; font-weight: 600; line-height: 24px; }
-  .brand img + .company { padding-left: 16px; border-left: 1px solid rgb(255 255 255 / .4); }
-  .person { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 16px; }
-  h1 { font-size: 68px; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; }
-  .role { font-size: 20px; }
-  .phone {
-    display: inline-block;
-    margin-top: 12px;
-    font-size: 24px;
-    color: inherit;
-    text-decoration: none;
-    font-variant-numeric: tabular-nums;
-  }
-  .phone:hover { text-decoration: underline; text-underline-offset: 5px; }
+  .qr { text-align: center; font-size: 13px; }
+  .qr[hidden] { display: none; }
+  .qr svg { display: block; width: 159px; height: 159px; margin-bottom: 6px; border-radius: 4px; background: #fff; }
+  .quote { align-self: stretch; display: grid; align-content: center; min-height: 0; overflow: hidden; }
+  .quote[hidden] { display: none; }
+  .quote blockquote { font-size: 16px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+  .quote figcaption { margin-top: 8px; font-size: 12px; line-height: 1.4; }
+  .quote figcaption span { display: block; }
+  .quote > * { transition: opacity .3s; }
+  .quote.changing > * { opacity: 0; }
+  .word { display: inline-block; }
 
-  /* 명함 아래: 버튼과 QR 코드 */
-  .contact {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 32px;
-    padding: 28px 28px 28px 44px;
-  }
-  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  /* 명함 밖: 어느 면에서든 바로 누를 수 있는 버튼 */
+  .actions { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; margin-top: 24px; }
   .actions > * {
     min-height: 52px;
     display: grid;
     place-items: center;
+    padding: 0 4px;
     border: 1px solid var(--line);
     border-radius: 6px;
     background: #fff;
@@ -87,61 +119,92 @@
     cursor: pointer;
   }
   .actions > *:hover { border-color: var(--navy); }
-  .actions .primary { grid-column: 1 / -1; background: var(--navy); border-color: var(--navy); color: #fff; }
+  .actions .primary { background: var(--navy); border-color: var(--navy); color: #fff; }
   .actions .primary:hover { background: #1b3a69; }
-  .qr { text-align: center; font-size: 14px; color: var(--muted); }
-  .qr[hidden] { display: none; }
-  .qr svg { display: block; width: 196px; height: 196px; margin: -8px auto 0; }
+  .flip {
+    display: block;
+    min-height: 44px;
+    margin: 8px auto 0;
+    padding: 0 20px;
+    border: 0;
+    background: none;
+    color: var(--navy);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
 
   :focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
-  .phone:focus-visible { outline-color: #fff; }
 
-  @media (max-width: 560px) {
-    .card { aspect-ratio: auto; min-height: 320px; padding: 32px 28px; }
-    .brand img { height: 20px; }
-    .company { font-size: 17px; }
+  @media (prefers-reduced-motion: reduce) {
+    .flipper { transition: none; }
+    .caret.blink { animation: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .word { animation: rise .5s calc(var(--i) * .07s) cubic-bezier(.2, .8, .2, 1) both; }
+    .actions > * { transition: transform .15s; }
+    .actions > *:active { transform: scale(.96); }
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(.8em); } }
+
+  @media (max-width: 440px) {
+    .flipper { height: 236px; }
+    .front { padding: 22px 24px; }
+    .back { gap: 14px; padding: 16px 18px; }
+  }
+  @media (max-width: 350px) {
+    .flipper { height: 250px; }
     h1 { font-size: 56px; }
-    .role { font-size: 18px; }
-    .phone { font-size: 22px; }
-    .contact { grid-template-columns: 1fr; gap: 24px; padding: 24px 28px 28px; }
-    .qr svg { width: 245px; height: 245px; }
+    .front { padding: 22px 20px; }
+    .back { gap: 12px; padding: 14px; }
+    .actions > * { font-size: 15px; }
   }
 </style>
 </head>
 <body>
 <main>
-  <article class="card">
-    <div class="brand">
-      <!-- 로고 파일이 없으면 회사명만 표시 -->
-      <img src="logo.png" alt="NAVER" onerror="this.remove()">
-      <p class="company">평촌아이티</p>
-    </div>
-    <div>
-      <div class="person">
-        <h1>홍길동</h1>
-        <p class="role">사원</p>
+  <div class="flipper" id="card">
+    <article class="face front">
+      <div class="top">
+        <!-- 학원 로고 원본. 파일이 없으면 학원 이름을 글자로 표시 -->
+        <div class="brand"><img src="academy-logo.png" alt="평촌아이티컴퓨터학원" onerror="this.replaceWith(this.alt)"></div>
+        <div class="weather" id="weather" role="img" hidden><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span></span></div>
       </div>
-      <a class="phone" href="tel:010-1234-5678">010-1234-5678</a>
-    </div>
-  </article>
-  <div class="contact">
-    <nav class="actions" aria-label="연락하기">
-      <button type="button" class="primary" id="save">연락처 저장</button>
-      <a href="tel:010-1234-5678">전화</a>
-      <a href="sms:010-1234-5678">문자</a>
-    </nav>
-    <section class="qr" id="qr" hidden>
-      <svg role="img" aria-label="홍길동 연락처 QR 코드" shape-rendering="crispEdges"><path fill="#0f2547"/></svg>
-      <p>스캔해서 연락처 저장</p>
+      <div>
+        <div class="person">
+          <h1>홍길동</h1>
+          <p class="role">사원</p>
+        </div>
+        <a class="phone" href="tel:010-1234-5678">010-1234-5678</a>
+      </div>
+    </article>
+    <section class="face back" aria-label="명함 뒷면" inert>
+      <div class="qr" id="qr" hidden>
+        <svg role="img" aria-label="홍길동 연락처 QR 코드" shape-rendering="crispEdges"><path fill="#0f2547"/></svg>
+        <p>스캔해서 연락처 저장</p>
+      </div>
+      <figure class="quote" id="quote" hidden>
+        <blockquote></blockquote>
+        <figcaption></figcaption>
+      </figure>
     </section>
   </div>
+  <nav class="actions" aria-label="연락하기">
+    <button type="button" class="primary" id="save">연락처 저장</button>
+    <a href="tel:010-1234-5678">전화</a>
+    <a href="sms:010-1234-5678">문자</a>
+  </nav>
+  <button type="button" class="flip" id="flip">뒷면 보기</button>
 </main>
 <script>
   // QR 코드와 '연락처 저장' 버튼이 함께 쓰는 연락처 정보
   const vcard = [
     'BEGIN:VCARD', 'VERSION:3.0',
     'N:홍;길동;;;', 'FN:홍길동',
-    'ORG:평촌아이티', 'TITLE:사원',
+    'ORG:평촌아이티컴퓨터학원', 'TITLE:사원',
     'TEL;TYPE=CELL:010-1234-5678',
     'END:VCARD', ''
   ].join('\r\n');
@@ -285,11 +348,290 @@
     row.map((on, x) => on ? `M${x + 4} ${y + 4}h1v1h-1z` : '')).join(''));
   qr.hidden = false;
 
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // 명언: API에서 불러와 10초마다 다른 명언으로 교체
+  const QUOTE_INTERVAL = 10000;
+  const quote = document.getElementById('quote');
+  const quoteText = quote.querySelector('blockquote');
+  const quoteAuthor = quote.querySelector('figcaption');
+
+  async function fetchQuote() {
+    const res = await fetch('https://kradvice-pitca.vercel.app/api/advice', {
+      cache: 'no-store', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(8000)
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (!data.message) throw new Error('명언 내용이 없습니다.');
+    return data;
+  }
+
+  // 명언이 길면 뒷면에 맞게 12px까지 줄임. 그래도 넘치면 false
+  function fitQuote() {
+    const fits = () => quoteText.offsetHeight + quoteAuthor.offsetHeight + 8 <= quote.clientHeight;
+    for (let size = 16; size >= 12; size--) {
+      quoteText.style.fontSize = `${size}px`;
+      if (fits()) return true;
+    }
+    return false;
+  }
+  addEventListener('resize', fitQuote);
+
+  function showQuote({ message, author, authorProfile }) {
+    splitText(quoteText, message.split(/(\s+)/), 'word');
+    quoteAuthor.replaceChildren(...[author, authorProfile].filter(Boolean).map(text => {
+      const line = document.createElement('span');
+      line.textContent = text;
+      return line;
+    }));
+    quote.hidden = false;
+    return fitQuote();
+  }
+
+  async function updateQuote() {
+    if (document.hidden) return; // 보고 있지 않은 탭에서는 요청하지 않음
+    try {
+      const shown = quoteText.textContent;
+      let next = await fetchQuote();
+      quote.classList.add('changing');
+      if (!quote.hidden) await new Promise(done => setTimeout(done, 300));
+      // 방금 본 명언이거나 명함에 들어가지 않으면 다른 명언을 요청 (최대 4번)
+      let ok = next.message !== shown && showQuote(next);
+      for (let i = 0; i < 4 && !ok; i++) {
+        next = await fetchQuote();
+        ok = next.message !== shown && showQuote(next);
+      }
+      quote.hidden = !ok;
+    } catch (err) {
+      console.warn('명언을 불러오지 못했습니다.', err);
+      if (!quote.hidden && !fitQuote()) quote.hidden = true;
+    }
+    quote.classList.remove('changing');
+  }
+  updateQuote();
+  setInterval(updateQuote, QUOTE_INTERVAL);
+
+  // 키네틱 효과: 글자를 나눠 하나씩 움직임 (기기에서 '동작 줄이기'를 켜면 사용 안 함)
+
+  // 텍스트를 조각내 span으로 감쌈. 공백은 그대로 둬 줄바꿈과 원문을 유지
+  function splitText(el, parts, className) {
+    let i = 0;
+    el.replaceChildren(...parts.map(part => {
+      if (!part.trim()) return part;
+      const span = document.createElement('span');
+      span.className = className;
+      span.style.setProperty('--i', i++);
+      span.textContent = part;
+      return span;
+    }));
+  }
+
+  const nameEl = document.querySelector('h1');
+  const fullName = nameEl.textContent;
+  const visual = document.createElement('span');
+  visual.setAttribute('aria-hidden', 'true');
+  const letters = [...fullName].map(char => {
+    const el = document.createElement('span'), slot = document.createElement('span'), inner = document.createElement('span');
+    el.className = 'ch';
+    slot.className = 'slot';
+    slot.textContent = inner.textContent = char;
+    el.append(slot, inner);
+    visual.append(el);
+    return { el, inner, char, x: 0, y: 0, vx: 0, vy: 0 };
+  });
+  const caret = document.createElement('span');
+  caret.className = 'caret';
+  visual.append(caret);
+  nameEl.setAttribute('aria-label', fullName); // 화면 낭독기는 한 번에 읽음
+  nameEl.replaceChildren(visual);
+
+  // 이름 입력 효과: 홍 → ㅎ, 호, 홍 순서로 글자가 조합됨
+  function typingSteps(char) {
+    const code = char.charCodeAt(0) - 0xAC00;
+    if (code < 0 || code > 11171) return [char];
+    const tail = code % 28;
+    const steps = ['ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor(code / 588)], String.fromCharCode(0xAC00 + code - tail)];
+    if (tail) steps.push(char);
+    return steps;
+  }
+  async function typeName() {
+    const wait = ms => new Promise(done => setTimeout(done, ms));
+    const caretHome = caret.offsetLeft;
+    const moveCaret = x => { caret.style.transform = `translateX(${x - caretHome}px)`; };
+    letters.forEach(l => { l.inner.textContent = ''; });
+    moveCaret(letters[0].el.offsetLeft);
+    await wait(450);
+    for (const l of letters) {
+      for (const step of typingSteps(l.char)) {
+        l.inner.textContent = step;
+        moveCaret(l.el.offsetLeft + l.el.offsetWidth + 8);
+        await wait(130);
+      }
+      await wait(90);
+    }
+    caret.style.transform = '';
+    caret.classList.add('blink');
+  }
+  if (!reduceMotion.matches) typeName();
+
+  // 마우스가 다가오면 글자가 밀려났다가 스프링처럼 돌아옴
+  const REACH = 120, PUSH = 18;
+  const card = document.querySelector('.front');
+  let pointer = null, frame = 0, lastTime = 0;
+  function moveLetters(now) {
+    const steps = Math.min(4, Math.max(1, Math.round((now - lastTime) / 16.7))); // 주사율이 달라도 비슷한 속도
+    lastTime = now;
+    const box = nameEl.getBoundingClientRect();
+    let moving = false;
+    for (const l of letters) {
+      let tx = 0, ty = 0;
+      if (pointer) {
+        const dx = box.left + l.el.offsetLeft - nameEl.offsetLeft + l.el.offsetWidth / 2 - pointer.x;
+        const dy = box.top + box.height / 2 - pointer.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const force = Math.max(0, 1 - dist / REACH) * PUSH;
+        tx = dx / dist * force;
+        ty = dy / dist * force;
+      }
+      for (let i = 0; i < steps; i++) {
+        l.vx = (l.vx + (tx - l.x) * .12) * .8;
+        l.vy = (l.vy + (ty - l.y) * .12) * .8;
+        l.x += l.vx;
+        l.y += l.vy;
+      }
+      if (Math.abs(l.vx) + Math.abs(l.vy) + Math.abs(tx - l.x) + Math.abs(ty - l.y) > .05) moving = true;
+      else { l.x = tx; l.y = ty; l.vx = l.vy = 0; }
+      l.el.style.transform = l.x || l.y ? `translate(${l.x.toFixed(2)}px, ${l.y.toFixed(2)}px) rotate(${(l.x * .35).toFixed(2)}deg)` : '';
+    }
+    frame = moving ? requestAnimationFrame(moveLetters) : 0;
+  }
+  function wakeLetters() {
+    if (!frame) { lastTime = performance.now(); frame = requestAnimationFrame(moveLetters); }
+  }
+  card.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || reduceMotion.matches) return;
+    pointer = { x: e.clientX, y: e.clientY };
+    wakeLetters();
+  });
+  card.addEventListener('pointerleave', () => { pointer = null; wakeLetters(); });
+
+  // 이름을 누르면 글자가 파도처럼 튀어 오름 (휴대폰 포함)
+  nameEl.addEventListener('click', () => {
+    if (reduceMotion.matches) return;
+    letters.forEach(({ inner }, i) => inner.animate([
+      { transform: 'none', easing: 'cubic-bezier(.2, .7, .3, 1)' },
+      { transform: 'translateY(-34%) rotate(-6deg)', offset: .35, easing: 'ease-in' },
+      { transform: 'translateY(4%) scale(1.06, .92)', offset: .7, easing: 'ease-out' },
+      { transform: 'none' }
+    ], { duration: 650, delay: i * 90 }));
+  });
+
+  // 명함 뒤집기: 버튼, 명함의 빈 곳, 손가락으로 옆으로 밀기
+  const flipper = document.getElementById('card');
+  const flipButton = document.getElementById('flip');
+  const back = document.querySelector('.back');
+  let angle = 0;
+  const turnTo = deg => { flipper.style.transform = `rotateY(${deg}deg)`; };
+  function flipCard(direction = 1) {
+    angle += 180 * direction;
+    turnTo(angle);
+    const toBack = angle % 360 !== 0;
+    card.inert = toBack; // 보이지 않는 면은 눌리거나 초점이 가지 않게 함
+    back.inert = !toBack;
+    flipButton.textContent = toBack ? '앞면 보기' : '뒷면 보기';
+    if (toBack && !reduceMotion.matches) // 뒷면이 보이면 명언을 처음부터 다시 띄움
+      quoteText.getAnimations({ subtree: true }).forEach(a => { a.cancel(); a.play(); });
+  }
+  flipButton.addEventListener('click', () => flipCard());
+
+  let drag = null, dragged = false;
+  flipper.addEventListener('pointerdown', e => {
+    dragged = false;
+    if (e.pointerType !== 'mouse' && e.isPrimary) drag = { x: e.clientX, dx: 0 };
+  });
+  flipper.addEventListener('pointermove', e => {
+    if (!drag || !e.isPrimary) return;
+    drag.dx = e.clientX - drag.x;
+    if (!dragged && Math.abs(drag.dx) > 8) {
+      dragged = true;
+      flipper.setPointerCapture(e.pointerId);
+      flipper.classList.add('dragging');
+    }
+    if (dragged) turnTo(angle + Math.max(-150, Math.min(150, drag.dx * .6))); // 손가락을 따라 돌아감
+  });
+  function endDrag(e) {
+    if (!drag || !e.isPrimary) return;
+    const { dx } = drag;
+    drag = null;
+    if (!dragged) return;
+    flipper.classList.remove('dragging');
+    if (e.type === 'pointerup' && Math.abs(dx) > 50) flipCard(Math.sign(dx));
+    else turnTo(angle);
+  }
+  flipper.addEventListener('pointerup', endDrag);
+  flipper.addEventListener('pointercancel', endDrag);
+  flipper.addEventListener('click', e => {
+    if (dragged) { e.preventDefault(); dragged = false; return; }
+    if (!e.target.closest('a, h1, .qr')) flipCard();
+  }, true);
+
+  // 날씨: Open-Meteo에서 현재 기온과 날씨를 불러와 15분마다 갱신
+  const WEATHER_PLACE = { name: '평촌', latitude: 37.39, longitude: 126.95 };
+  const CLOUD = '<path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 11.1 3.5 3.5 0 0 0 7 18z"/>';
+  const HIGH_CLOUD = `<g transform="translate(0 -3)">${CLOUD}</g>`;
+  const LOW_CLOUD = `<g transform="translate(-1 3)">${CLOUD}</g>`;
+  const WEATHER_ICONS = {
+    sun: '<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    moon: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z"/>',
+    partlyDay: `<path d="M12.8 6.4a4 4 0 1 1 6.4 4.6M16 1v1.2M21.4 3.2l-.9.9M23 8.6h-1.2M10.6 3.2l.9.9"/>${LOW_CLOUD}`,
+    partlyNight: `<path d="M13.4 6.5A5 5 0 0 1 16 2a4.6 4.6 0 0 0 6 6 5 5 0 0 1-2.7 3.2"/>${LOW_CLOUD}`,
+    cloud: CLOUD,
+    fog: `${HIGH_CLOUD}<path d="M5 18.5h14M8 21.5h8"/>`,
+    rain: `${HIGH_CLOUD}<path d="M8.5 18l-1 3M12.5 18l-1 3M16.5 18l-1 3"/>`,
+    snow: `${HIGH_CLOUD}<path stroke-width="2.4" d="M8 18.5h.01M12 18.5h.01M16 18.5h.01M10 21.8h.01M14 21.8h.01"/>`,
+    thunder: `${HIGH_CLOUD}<path d="M12.8 16.5l-2.3 3h3l-2.3 3"/>`
+  };
+
+  // WMO 날씨 코드 → [아이콘, 설명]
+  function describeWeather(code, isDay) {
+    if (code <= 1) return [isDay ? 'sun' : 'moon', '맑음'];
+    if (code === 2) return [isDay ? 'partlyDay' : 'partlyNight', '구름 조금'];
+    if (code === 3) return ['cloud', '흐림'];
+    if (code === 45 || code === 48) return ['fog', '안개'];
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return ['snow', '눈'];
+    if (code >= 95) return ['thunder', '뇌우'];
+    return ['rain', '비'];
+  }
+
+  async function updateWeather() {
+    try {
+      const { name, latitude, longitude } = WEATHER_PLACE;
+      const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code,is_day`, {
+        referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(8000)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const { temperature_2m, weather_code, is_day } = (await res.json()).current;
+      if (!Number.isFinite(temperature_2m)) throw new Error('기온 정보가 없습니다.');
+      const [icon, label] = describeWeather(weather_code, is_day);
+      const temp = `${Math.round(temperature_2m) || 0}°C`; // || 0: '-0' 방지
+      const weather = document.getElementById('weather');
+      weather.querySelector('svg').innerHTML = WEATHER_ICONS[icon];
+      weather.querySelector('span').textContent = temp;
+      weather.setAttribute('aria-label', `${name} 현재 날씨 ${label}, ${temp}`);
+      weather.title = `${name} · ${label} (날씨 제공: Open-Meteo.com)`;
+      weather.hidden = false;
+    } catch (err) {
+      console.warn('날씨를 불러오지 못했습니다.', err);
+    }
+  }
+  updateWeather();
+  setInterval(updateWeather, 15 * 60 * 1000);
+
   document.getElementById('save').addEventListener('click', () => {
     const url = URL.createObjectURL(new Blob([vcard], { type: 'text/vcard;charset=utf-8' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = '홍길동_평촌아이티.vcf';
+    a.download = '홍길동_평촌아이티컴퓨터학원.vcf';
     document.body.append(a);
     a.click();
     a.remove();
