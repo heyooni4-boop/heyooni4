@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>홍길동 | 평촌아이티</title>
+<meta name="description" content="평촌아이티 사원 홍길동의 온라인 명함">
+<style>
+  :root {
+    --accent: #0f2547; /* 명함 배경과 버튼에 쓰는 진한 남색 */
+    --ink: #17212b;
+    --line: #dce2e7;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+    background: #e6ebef;
+    color: var(--ink);
+    font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    word-break: keep-all;
+  }
+  main { width: 100%; max-width: 560px; }
+  .card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 48px;
+    min-height: 320px;
+    padding: 40px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 6px;
+    box-shadow: 0 16px 40px rgb(23 33 43 / .12);
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand img { display: block; height: 28px; width: auto; }
+  .company { font-size: 20px; font-weight: 700; }
+  .person { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+  h1 { font-size: 38px; line-height: 1.2; letter-spacing: .04em; }
+  .role { font-size: 17px; }
+  .phone {
+    display: inline-block;
+    margin-top: 12px;
+    font-size: 20px;
+    color: inherit;
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .phone:hover { text-decoration: underline; }
+  .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+  .actions > * {
+    min-height: 48px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .actions > *:hover { border-color: var(--accent); }
+  .actions .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .qr {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    margin-top: 16px;
+    padding: 16px 16px 24px;
+    background: #fff;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .qr[hidden] { display: none; }
+  .qr svg { display: block; width: 245px; height: 245px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .phone:focus-visible { outline-color: #fff; }
+  @media (max-width: 420px) {
+    .card { padding: 28px; min-height: 290px; }
+    h1 { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <article class="card">
+    <div class="brand">
+      <!-- 로고 파일이 없으면 회사명만 표시 -->
+      <img src="logo.png" alt="NAVER" onerror="this.remove()">
+      <p class="company">평촌아이티</p>
+    </div>
+    <div>
+      <div class="person">
+        <h1>홍길동</h1>
+        <p class="role">사원</p>
+      </div>
+      <a class="phone" href="tel:010-1234-5678">010-1234-5678</a>
+    </div>
+  </article>
+  <nav class="actions" aria-label="연락하기">
+    <a class="primary" href="tel:010-1234-5678">전화</a>
+    <a href="sms:010-1234-5678">문자</a>
+    <button type="button" id="save">연락처 저장</button>
+  </nav>
+  <section class="qr" id="qr" hidden>
+    <svg role="img" aria-label="홍길동 연락처 QR 코드" shape-rendering="crispEdges"><path fill="#0f2547"/></svg>
+    <p>휴대폰 카메라로 스캔하면<br>연락처를 저장할 수 있습니다.</p>
+  </section>
+</main>
+<script>
+  // QR 코드와 '연락처 저장' 버튼이 함께 쓰는 연락처 정보
+  const vcard = [
+    'BEGIN:VCARD', 'VERSION:3.0',
+    'N:홍;길동;;;', 'FN:홍길동',
+    'ORG:평촌아이티', 'TITLE:사원',
+    'TEL;TYPE=CELL:010-1234-5678',
+    'END:VCARD', ''
+  ].join('\r\n');
+
+  // QR 코드 생성 (버전 6~9, 오류 복원 수준 L, UTF-8 최대 230바이트)
+  function makeQr(text) {
+    const bytes = [...new TextEncoder().encode(text)];
+    // [버전, 전체 코드워드, 블록당 오류 정정 코드워드, 정렬 패턴 위치] - 모두 2블록
+    const spec = [
+      [6, 172, 18, [6, 34]],
+      [7, 196, 20, [6, 22, 38]],
+      [8, 242, 24, [6, 24, 42]],
+      [9, 292, 30, [6, 26, 46]]
+    ].find(s => bytes.length + 2 <= s[1] - 2 * s[2]);
+    if (!spec) throw new Error('QR 코드에 담기에는 연락처 정보가 너무 깁니다.');
+    const [version, total, ecLen, align] = spec;
+    const size = version * 4 + 17, dataLen = total - 2 * ecLen;
+
+    // 데이터: 바이트 모드(0100) + 길이 8비트 + 내용 + 종료 0000 + 채움
+    const nibbles = [4, bytes.length >> 4, bytes.length & 15];
+    bytes.forEach(b => nibbles.push(b >> 4, b & 15));
+    nibbles.push(0);
+    const data = [];
+    for (let i = 0; i < nibbles.length; i += 2) data.push(nibbles[i] << 4 | nibbles[i + 1]);
+    for (let pad = 0xEC; data.length < dataLen; pad ^= 0xEC ^ 0x11) data.push(pad);
+
+    // 리드-솔로몬 오류 정정
+    const mul = (a, b) => {
+      let r = 0;
+      for (; b; b >>= 1, a = a << 1 ^ (a & 128 ? 0x11D : 0)) if (b & 1) r ^= a;
+      return r;
+    };
+    let gen = [1];
+    for (let i = 0, root = 1; i < ecLen; i++, root = mul(root, 2)) {
+      const next = [...gen, 0];
+      gen.forEach((c, j) => { next[j + 1] ^= mul(c, root); });
+      gen = next;
+    }
+    const ecc = block => {
+      const rem = [...block, ...Array(ecLen).fill(0)];
+      block.forEach((_, i) => {
+        const f = rem[i];
+        gen.forEach((c, j) => { rem[i + j] ^= mul(c, f); });
+      });
+      return rem.slice(block.length);
+    };
+    const half = dataLen / 2;
+    const blocks = [data.slice(0, half), data.slice(half)];
+    const eccs = blocks.map(ecc), stream = [];
+    for (let i = 0; i < half; i++) blocks.forEach(b => stream.push(b[i]));
+    for (let i = 0; i < ecLen; i++) eccs.forEach(b => stream.push(b[i]));
+
+    // 고정 패턴
+    const grid = Array.from({ length: size }, () => Array(size).fill(false));
+    const fixed = grid.map(r => [...r]);
+    const set = (x, y, v) => {
+      if (x >= 0 && y >= 0 && x < size && y < size) { grid[y][x] = !!v; fixed[y][x] = true; }
+    };
+    for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    for (const [cx, cy] of [[3, 3], [size - 4, 3], [3, size - 4]])
+      for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+        const d = Math.max(Math.abs(dx), Math.abs(dy));
+        set(cx + dx, cy + dy, d !== 2 && d !== 4);
+      }
+    const last = align[align.length - 1];
+    for (const cy of align) for (const cx of align) {
+      if ((cx === 6 && cy === 6) || (cx === 6 && cy === last) || (cx === last && cy === 6)) continue;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++)
+        set(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }
+    const drawFormat = mask => {
+      const info = 1 << 3 | mask;
+      let rem = info;
+      for (let i = 0; i < 10; i++) rem = rem << 1 ^ (rem >> 9) * 0x537;
+      const bits = (info << 10 | rem) ^ 0x5412, bit = i => bits >> i & 1;
+      for (let i = 0; i < 6; i++) set(8, i, bit(i));
+      set(8, 7, bit(6)); set(8, 8, bit(7)); set(7, 8, bit(8));
+      for (let i = 9; i < 15; i++) set(14 - i, 8, bit(i));
+      for (let i = 0; i < 8; i++) set(size - 1 - i, 8, bit(i));
+      for (let i = 8; i < 15; i++) set(8, size - 15 + i, bit(i));
+      set(8, size - 8, true);
+    };
+    drawFormat(0);
+    if (version >= 7) {
+      let rem = version;
+      for (let i = 0; i < 12; i++) rem = rem << 1 ^ (rem >> 11) * 0x1F25;
+      const bits = version << 12 | rem;
+      for (let i = 0; i < 18; i++) {
+        const a = size - 11 + i % 3, b = Math.floor(i / 3);
+        set(a, b, bits >> i & 1); set(b, a, bits >> i & 1);
+      }
+    }
+
+    // 데이터 배치
+    let n = 0;
+    for (let right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      const up = (right + 1 & 2) === 0;
+      for (let v = 0; v < size; v++) for (let x = right; x > right - 2; x--) {
+        const y = up ? size - 1 - v : v;
+        if (fixed[y][x]) continue;
+        grid[y][x] = n < stream.length * 8 && !!(stream[n >> 3] >> 7 - (n & 7) & 1);
+        n++;
+      }
+    }
+
+    // 같은 색이 가장 덜 뭉치는 마스크 선택
+    const masks = [
+      (x, y) => (x + y) % 2, (x, y) => y % 2, x => x % 3, (x, y) => (x + y) % 3,
+      (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2,
+      (x, y) => x * y % 2 + x * y % 3,
+      (x, y) => (x * y % 2 + x * y % 3) % 2,
+      (x, y) => ((x + y) % 2 + x * y % 3) % 2
+    ];
+    const applyMask = m => {
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++)
+        if (!fixed[y][x] && masks[m](x, y) === 0) grid[y][x] = !grid[y][x];
+    };
+    const clumps = () => {
+      let c = 0;
+      for (let y = 1; y < size; y++) for (let x = 1; x < size; x++)
+        if (grid[y][x] === grid[y - 1][x] && grid[y][x] === grid[y][x - 1] && grid[y][x] === grid[y - 1][x - 1]) c++;
+      return c;
+    };
+    const scores = masks.map((_, m) => {
+      applyMask(m); drawFormat(m);
+      const c = clumps();
+      applyMask(m);
+      return c;
+    });
+    const best = scores.indexOf(Math.min(...scores));
+    applyMask(best); drawFormat(best);
+    return grid;
+  }
+
+  const qr = document.getElementById('qr');
+  const grid = makeQr(vcard);
+  const full = grid.length + 8; // 사방 4칸 여백
+  qr.querySelector('svg').setAttribute('viewBox', `0 0 ${full} ${full}`);
+  qr.querySelector('path').setAttribute('d', grid.flatMap((row, y) =>
+    row.map((on, x) => on ? `M${x + 4} ${y + 4}h1v1h-1z` : '')).join(''));
+  qr.hidden = false;
+
+  document.getElementById('save').addEventListener('click', () => {
+    const url = URL.createObjectURL(new Blob([vcard], { type: 'text/vcard;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '홍길동_평촌아이티.vcf';
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  });
+</script>
+</body>
+</html>
